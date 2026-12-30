@@ -15,6 +15,7 @@ const initializeSocket = (server) => {
       origin: [
         "https://chatapp-connectify.netlify.app",
         "https://chatapp-connectify.onrender.com",
+        "http://localhost:3000",
       ],
       methods: ["GET", "POST"],
       credentials: true,
@@ -85,12 +86,17 @@ const initializeSocket = (server) => {
           const detectedWords = [];
 
           helperBW.forEach((bw) => {
-            const regex = new RegExp(`\\b${bw.word}\\b`, "gi");
+            if (!bw?.word) return;
+            const escapedWord = bw.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const regex = new RegExp(`\\b${escapedWord}\\b`, "gi");
             if (regex.test(finalMessage)) {
               isBadWord = true;
               badWordConfidence = bw.confidence;
               detectedWords.push(bw.word);
-              finalMessage = finalMessage.replace(regex, "****");
+              finalMessage = finalMessage.replace(
+                new RegExp(`\\b${escapedWord}\\b`, "gi"),
+                "****"
+              );
               console.log("⚠️ BAD WORD DETECTED:", bw.word, "-> censored");
             }
           });

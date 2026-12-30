@@ -22,9 +22,20 @@ const StoreContextProvider = (props) => {
     const [latestDatas, setLatestDatas] = useState()
     const [authLoading, setAuthLoading] = useState(true)
     const [spam, setSpam] = useState('')
+    const [sessionVersion, setSessionVersion] = useState(0)
+
+    const refreshSession = () => {
+        setSessionVersion((version) => version + 1)
+    }
+
+    const apiBaseURL =
+        process.env.REACT_APP_API_URL ||
+        (process.env.NODE_ENV === 'development'
+            ? 'http://localhost:5000'
+            : 'https://chatapp-connectify.onrender.com')
 
     const api = axios.create({
-        baseURL: 'https://chatapp-connectify.onrender.com',
+        baseURL: apiBaseURL,
         withCredentials: true
     })
 
@@ -59,7 +70,7 @@ const StoreContextProvider = (props) => {
             }
         }
         fetchApi()
-    }, [currUser, loggedIn, userMessage])
+    }, [currUser, loggedIn, userMessage, sessionVersion])
 
     // -------------------------------------------------------
     //                IMPROVED SOCKET SETUP
@@ -72,7 +83,7 @@ const StoreContextProvider = (props) => {
         // Only create socket if not exists and we have the URL
         if (!socketRef.current) {
             console.log("Initializing socket connection...");
-            socketRef.current = io("https://chatapp-connectify.onrender.com", {
+            socketRef.current = io(apiBaseURL, {
                 transports: ["websocket", "polling"],
                 withCredentials: true,
                 timeout: 10000,
@@ -251,6 +262,20 @@ const StoreContextProvider = (props) => {
     const [search, setSearch] = useState("")
     const [searchedUsers, setSearchedUsers] = useState(users?.findUsers || [])
 
+    const resetSessionState = () => {
+        setLoggedIn(false)
+        getUsers([])
+        setCurrUser({})
+        getMessages('')
+        setStoreUSerMessage([])
+        setMydetails(undefined)
+        setLatestDatas(undefined)
+        setMyId(undefined)
+        setCurrentUserId(undefined)
+        setSearchedUsers([])
+        setSearch("")
+    }
+
     useEffect(() => {
         if (users && users.findUsers) {
             if (search.length > 0) {
@@ -287,7 +312,9 @@ const StoreContextProvider = (props) => {
         setSearch,
         searchedUsers,
         authLoading,
-        CurrentUserId
+        CurrentUserId,
+        refreshSession,
+        resetSessionState
     }), [
         api,
         sendMessage, // ✅ Now this is stable due to useCallback
@@ -303,7 +330,8 @@ const StoreContextProvider = (props) => {
         latestDatas,
         searchedUsers,
         authLoading,
-        CurrentUserId
+        CurrentUserId,
+        sessionVersion
     ]);
 
     return (

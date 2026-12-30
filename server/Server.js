@@ -10,6 +10,10 @@ import chatRoutes from "./Routes/chatRoutes.js";
 import bodyParser from "body-parser";
 import colors from "colors";
 import { initializeSocket } from "./Socketio.js";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 dotenv.config();
 connectDB();
@@ -22,11 +26,13 @@ const server = createServer(app);
 app.use(bodyParser.json());
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use(
   cors({
     origin: [
       "https://chatapp-connectify.netlify.app",
       "https://chatapp-connectify.onrender.com",
+      "http://localhost:3000",
     ],
 
     // origin: 'http://localhost:3000',

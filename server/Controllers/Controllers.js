@@ -1,9 +1,16 @@
 import User from "../Models/UserModels.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { v2 as cloudinary } from "cloudinary";
 import Message from "../Models/MessageModel.js";
 import Chat from "../Models/ChatModels.js";
+import { storeUploadedFile } from "../lib/storeFile.js";
+
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "None",
+  secure: true,
+  partitioned: true,
+};
 
 const registerUser = async (req, res, next) => {
   const { firstname, lastname, email, password, gender } = req.body;
@@ -24,7 +31,7 @@ const registerUser = async (req, res, next) => {
       return res
         .status(400)
         .json({ valid: false, message: "Email already registered" });
-    const uploadResult = await cloudinary.uploader.upload(avatar.path);
+    const uploadResult = await storeUploadedFile(req, avatar);
     const hashPass = await bcrypt.hash(password, 10);
     const createNewUser = await User.create({
       firstname,
@@ -34,12 +41,15 @@ const registerUser = async (req, res, next) => {
       gender,
       avatar: {
         public_id: uploadResult.public_id,
-        url: uploadResult.secure_url,
+        url: uploadResult.url,
       },
     });
     if (createNewUser) res.status(200).json({ message: "Success" });
   } catch (error) {
-    next({ message: error });
+    next({
+      message: error.message || "Unable to create account",
+      status: 500,
+    });
   }
 };
 
@@ -70,18 +80,8 @@ const authUser = async (req, res, next) => {
     });
 
     // storing the cookie inside the local storage
-    res.cookie("AccessToken", accessToken, {
-      httpOnly: true,
-      sameSite: "None",
-      secure: true,
-      partitioned: true,
-    });
-    res.cookie("RefreshToken", refreshToken, {
-      httpOnly: true,
-      sameSite: "None",
-      secure: true,
-      partitioned: true,
-    });
+    res.cookie("AccessToken", accessToken, cookieOptions);
+    res.cookie("RefreshToken", refreshToken, cookieOptions);
 
     return res.status(200).json({ valid: true, message: "Login successful" });
   } catch (err) {
@@ -113,7 +113,7 @@ const getAllUsers = async (req, res, next) => {
     const findUsers = await User.find({
       ...keyword,
       _id: { $ne: req.user.id },
-    });
+    }).select("-password");
 
     const userChats = await Chat.find({ members: myId })
       .populate("members", "firstname avatar.url _id")
@@ -175,8 +175,8 @@ const Logout = (req, res, next) => {
         status: 404,
       });
     }
-    res.clearCookie("RefreshToken");
-    res.clearCookie("AccessToken");
+    res.clearCookie("RefreshToken", cookieOptions);
+    res.clearCookie("AccessToken", cookieOptions);
     res.status(200).json({ message: "logout successful", valid: true });
   } catch (error) {
     return next({

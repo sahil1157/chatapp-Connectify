@@ -10,7 +10,7 @@ const Logout = () => {
     const location = useLocation()
     const navigate = useNavigate()
     const track = '/logout'
-    const { api } = useContext(storeContext)
+    const { api, resetSessionState } = useContext(storeContext)
 
     const handleClose = () => {
         if (dialogRef.current) {
@@ -30,6 +30,7 @@ const Logout = () => {
             const logout = await api.post("/logout")
             if (logout)
                 toast.success("Logout successful")
+            resetSessionState()
             navigate("/login")
 
         } catch (error) {

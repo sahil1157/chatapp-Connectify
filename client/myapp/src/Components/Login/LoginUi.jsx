@@ -7,7 +7,7 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const LoginUi = () => {
     const navigate = useNavigate();
-    const { api , setLoggedIn} = useContext(storeContext);
+    const { api , setLoggedIn, refreshSession, resetSessionState } = useContext(storeContext);
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [getError, setGetError] = useState()
@@ -100,15 +100,21 @@ const LoginUi = () => {
     const handleSubmitLoginDetails = async () => {
         try {
             const submitDetails = await api.post('/login', inpVal);
-            if (submitDetails.data.valid)
-                success();
+            if (!submitDetails.data.valid) {
+                setLoading(false)
+                setGetError(submitDetails.data.message || "Unable to log in")
+                return
+            }
+            success();
             setGetError('')
             setLoading(false);
+            resetSessionState()
             setLoggedIn(true)
+            refreshSession()
             navigate("/mychats")
         } catch (error) {
             setLoading(false)
-            setGetError(error.response.data.message);
+            setGetError(error.response?.data?.message || "Unable to log in. Please try again.");
         }
     };
 

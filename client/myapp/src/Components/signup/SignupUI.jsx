@@ -105,6 +105,7 @@ const SignupUI = () => {
         // Validating firstname
         if (!file) {
             newErrors.file = "profile is required for signup"
+            formIsValid = false;
         }
         if (inpVal.firstname.trim() === '') {
             newErrors.firstname = 'First name is required';
@@ -136,8 +137,13 @@ const SignupUI = () => {
         if (inpVal.password.trim() === '') {
             newErrors.password = 'Password is required';
             formIsValid = false;
-        } else if (inpVal.password.length < 6) {
+        } else if (inpVal.password.length < 8) {
             newErrors.password = 'Password must be at least 8 characters';
+            formIsValid = false;
+        }
+
+        if (!inpVal.gender) {
+            newErrors.gender = 'Gender is required';
             formIsValid = false;
         }
 
@@ -177,7 +183,12 @@ const SignupUI = () => {
             navigate('/login');
         } catch (error) {
             setLoading(false)
-            setError(error.response.data.message);
+            const backendMessage = error.response?.data?.message;
+            setError(
+                typeof backendMessage === "string"
+                    ? backendMessage
+                    : "Unable to create account. Please try again."
+            );
         }
     }
 
@@ -229,6 +240,7 @@ const SignupUI = () => {
                                 <input required type="radio" name="gender" value="female" checked={inpVal.gender === 'female'} onChange={handleChange} className="form-radio ml-2" />
                             </button>
                         </div>
+                        {errors.gender && <p className="text-xs font-sans font-[500] text-red-500 mt-1">{errors.gender}</p>}
                         <input required type="email" placeholder='Email ' className='placeholder:text-neutral-400 p-3 text-black outline-none w-full rounded-lg h-12 border-[1px] border-gray-300' name="email" value={inpVal.email} onChange={handleChange} onBlur={handleBlur} />
                         {errors.email && <p className="text-xs font-sans font-[500] text-red-500 mt-1">{errors.email}</p>}
                         <div className="relative w-full">
@@ -237,7 +249,9 @@ const SignupUI = () => {
                                 {!showPassword ? <FaEyeSlash /> : <FaEye />}
                             </span>
                         </div>
+                        {errors.password && <p className="text-xs font-sans font-[500] text-red-500 mt-1">{errors.password}</p>}
                         {errors.file && <p className="text-xs font-sans font-[500] text-red-500 mt-1">{errors.file}</p>}
+                        {error && <p className="text-xs font-sans font-[500] text-red-500 mt-1">{error}</p>}
                         <button type="submit" className='w-full font-sans h-12 rounded-lg bg-[#1877F2] hover:bg-[#1f6bcd] duration-300 text-white text-xl font-[700] flex justify-center items-center'>
                             {loading ? (
                                 <div className="w-6 h-6 border-4 border-t-transparent border-white rounded-full animate-spin"></div>
