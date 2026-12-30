@@ -53,6 +53,12 @@ const StoreContextProvider = (props) => {
         checkUserAuth()
     }, [])
 
+    useEffect(() => {
+        const refreshUsers = () => setSessionVersion((version) => version + 1)
+        window.addEventListener("focus", refreshUsers)
+        return () => window.removeEventListener("focus", refreshUsers)
+    }, [])
+
     const [users, getUsers] = useState([])
 
     useEffect(() => {
@@ -125,6 +131,7 @@ const StoreContextProvider = (props) => {
             console.log("New message received:", data);
             setStoreUSerMessage((prevMessages) => [...prevMessages, data]);
             setCheck(false);
+            setSessionVersion((version) => version + 1);
         });
 
         currentSocket.on("SPAM_DETECTED", (data) => {
@@ -157,9 +164,23 @@ const StoreContextProvider = (props) => {
         currentSocket.on("DELETE_MESSAGE", ({ messageId }) => {
             setStoreUSerMessage(prevMessages =>
                 prevMessages.map(msg =>
-                    msg.message._id === messageId ? { ...msg, deleted: true } : msg
+                    String(msg.message._id) === String(messageId) ? { ...msg, deleted: true } : msg
                 )
             );
+            setCurrUser((prev) => ({
+                ...prev,
+                message: Array.isArray(prev.message)
+                    ? prev.message.map((msg) =>
+                        String(msg._id) === String(messageId) ? { ...msg, deleted: true } : msg
+                    )
+                    : prev.message
+            }));
+            setSessionVersion((version) => version + 1);
+        });
+
+        currentSocket.on("MESSAGE_ERROR", (data) => {
+            setCheck(false);
+            toast.error(data.message || "Failed to send message");
         });
 
         // Cleanup function
@@ -172,18 +193,19 @@ const StoreContextProvider = (props) => {
                 currentSocket.off("SPAM_DETECTED");
                 currentSocket.off("BAD_WORD_DETECTED");
                 currentSocket.off("DELETE_MESSAGE");
+                currentSocket.off("MESSAGE_ERROR");
             }
         };
     }, [myId, currUser.chatId]); // Only depend on these values
 
     // Join room when messages change
     useEffect(() => {
-        if (socket && isConnected && messages) {
-            console.log("Joining room:", messages);
-            socket.emit("JOIN_ROOM", messages);
+        if (socket && isConnected && currUser.chatId) {
+            console.log("Joining room:", currUser.chatId);
+            socket.emit("JOIN_ROOM", currUser.chatId);
             setCurrentUserId(messages);
         }
-    }, [socket, isConnected, messages]);
+    }, [socket, isConnected, messages, currUser.chatId]);
 
     useEffect(() => {
         setStoreUSerMessage([])
@@ -214,6 +236,7 @@ const StoreContextProvider = (props) => {
                 currentChatId: messages
             });
             setUserMessage(message);
+            window.setTimeout(() => setCheck(false), 8000);
         } catch (error) {
             console.error("Error sending message:", error);
             toast.error("Failed to send message");
@@ -279,8 +302,9 @@ const StoreContextProvider = (props) => {
     useEffect(() => {
         if (users && users.findUsers) {
             if (search.length > 0) {
+                const query = search.toLowerCase()
                 const findUsers = users.findUsers.filter(x =>
-                    x.firstname.toLowerCase().includes(search.toLowerCase())
+                    `${x.firstname} ${x.lastname}`.toLowerCase().includes(query)
                 )
                 setSearchedUsers(findUsers)
             } else {
@@ -311,6 +335,7 @@ const StoreContextProvider = (props) => {
         setLoggedIn,
         setSearch,
         searchedUsers,
+        search,
         authLoading,
         CurrentUserId,
         refreshSession,
@@ -329,6 +354,7 @@ const StoreContextProvider = (props) => {
         myDetails,
         latestDatas,
         searchedUsers,
+        search,
         authLoading,
         CurrentUserId,
         sessionVersion

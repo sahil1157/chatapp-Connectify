@@ -43,6 +43,11 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Test account:
+
+- email: `test@gmail.com`
+- password: `test123`
+
 The UI talks to `http://localhost:5000` in development. The backend talks to the spam API at `http://localhost:5001`.
 
 Cloudinary keys are optional for local signup. Without them, profile photos are saved in `server/uploads`.

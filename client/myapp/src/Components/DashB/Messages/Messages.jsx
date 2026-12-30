@@ -3,6 +3,7 @@ import { IoCallOutline } from "react-icons/io5";
 import { MdOutlineVideoCall } from "react-icons/md";
 import { CiSearch } from "react-icons/ci";
 import { RxHamburgerMenu } from "react-icons/rx";
+import { FaChevronLeft } from "react-icons/fa6";
 import { BsSend } from "react-icons/bs";
 import { RiEmojiStickerLine } from "react-icons/ri";
 import { FaTrashAlt } from "react-icons/fa";
@@ -43,19 +44,27 @@ const Messages = ({ currUser, setOpen }) => {
   };
 
   // Prepare messages
+  const getSenderId = (sender) => {
+    if (!sender) return '';
+    if (typeof sender === 'object') return String(sender._id || sender.id || '');
+    return String(sender);
+  };
+
   const storeUserMsg = storeUserMessage.map(x => ({
-    content: x.message.content,
-    sender: x.message.sender,
+    id: x.message?._id,
+    content: x.message?.content,
+    sender: getSenderId(x.message?.sender),
     chatId: x.chatId,
-    createdAt: x.message.createdAt,
+    createdAt: x.message?.createdAt,
     isSpam: x.isSpam || false,
     isBadWord: x.isBadWord || false,
-    deleted: x.deleted || false
+    deleted: x.deleted || x.message?.deleted || false
   }));
 
   const currUserMsg = currUser.message ? currUser.message.map(msg => ({
+    id: msg._id,
     content: msg.content,
-    sender: msg.sender._id,
+    sender: getSenderId(msg.sender),
     chatId: currUser.chatId,
     createdAt: msg.createdAt,
     isSpam: msg.isSpam || false,
@@ -63,8 +72,15 @@ const Messages = ({ currUser, setOpen }) => {
     deleted: msg.deleted || false
   })) : [];
 
-  const combinedMessages = [...storeUserMsg, ...currUserMsg].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-  const filterItems = combinedMessages.filter(x => x.chatId === currUser.chatId);
+  const combinedMessages = [...currUserMsg, ...storeUserMsg].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  const seen = new Set();
+  const filterItems = combinedMessages.filter((item) => {
+    if (String(item.chatId) !== String(currUser.chatId)) return false;
+    const key = item.id || `${item.createdAt}-${item.content}-${item.sender}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 
   const chatContainerRef = useRef();
   useEffect(() => {
@@ -72,10 +88,15 @@ const Messages = ({ currUser, setOpen }) => {
   }, [storeUserMessage]);
 
   return (
-    <div className='w-full flex flex-col border-l-[3px] bg-[#F0F4FA] h-full justify-between'>
+    <div className='w-full flex flex-col bg-[#F0F4FA] h-full min-h-0 justify-between'>
       {/* Top section */}
-      <div className='h-[89px] flex items-center justify-between p-5 w-full border-l-[1px] bg-[#F8FAFF]'>
+      <div className='h-[89px] shrink-0 flex items-center justify-between p-5 w-full border-l-[1px] bg-[#F8FAFF]'>
         <div className='flex gap-4 items-center'>
+          {setOpen && (
+            <button type='button' className='md:hidden text-[#4B4B4B]' onClick={() => setOpen(false)} aria-label='Back to chats'>
+              <FaChevronLeft size={20} />
+            </button>
+          )}
           <div className='relative w-12 h-12 rounded-full overflow-hidden'>
             {currUser?.details?.avatar?.url ? (
               <img src={currUser.details.avatar.url} alt="" className='w-full h-full object-cover' />
@@ -96,9 +117,12 @@ const Messages = ({ currUser, setOpen }) => {
       </div>
 
       {/* Messages */}
-      <div ref={chatContainerRef} className="flex flex-col h-full overflow-y-auto p-5 space-y-2">
+      <div ref={chatContainerRef} className="flex flex-col flex-1 min-h-0 overflow-y-auto p-5 space-y-2">
+        {filterItems.length === 0 && (
+          <p className='text-center text-sm text-gray-500 mt-8'>No messages yet. Say hello to start the conversation.</p>
+        )}
         {filterItems.map((msg, index) => {
-          const isSender = msg.sender === userId;
+          const isSender = String(msg.sender) === String(userId);
           const alignment = msg.deleted || isSender ? 'items-end' : 'items-start';
 
           let messageClasses = `px-4 py-2 rounded-lg max-w-xs relative flex items-center gap-1`;
@@ -156,7 +180,7 @@ const Messages = ({ currUser, setOpen }) => {
       </div>
 
       {/* Send message */}
-      <div className='h-[89px] bg-[#F7F9FD] flex items-center p-5 border-t-[1px] w-full'>
+      <div className='h-[89px] shrink-0 bg-[#F7F9FD] flex items-center p-5 border-t-[1px] w-full'>
         <form onSubmit={handleSubmit} className='flex gap-5 w-full items-center'>
           <div className='relative w-full flex items-center'>
             <input

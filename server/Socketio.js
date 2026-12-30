@@ -2,7 +2,7 @@ import { Server } from "socket.io";
 import Chat from "./Models/ChatModels.js";
 import Message from "./Models/MessageModel.js";
 import axios from "axios";
-import { helperBW } from "../server/Models/helper.js";
+import { helperBW } from "./Models/helper.js";
 
 const userSocketIDs = new Map();
 const FLASK_URL = process.env.FLASK_URL || "http://localhost:5001";

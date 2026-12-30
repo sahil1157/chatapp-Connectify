@@ -7,7 +7,7 @@ import MainDash from '../Components/DashB/SideMenus'
 const DashB = () => {
   const { authLoading } = useContext(storeContext)
   return (
-    <div className={`${authLoading ? "h-screen justify-center items-center flex flex-row" : 'h-full'}`}>
+    <div className={`${authLoading ? "h-screen justify-center items-center flex flex-row bg-[#eef3fb]" : 'h-screen bg-[#eef3fb]'}`}>
       {
         authLoading ? <Loading /> : <MainDash />
       }

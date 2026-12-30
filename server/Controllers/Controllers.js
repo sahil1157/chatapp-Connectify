@@ -119,7 +119,7 @@ const getAllUsers = async (req, res, next) => {
       .populate("members", "firstname avatar.url _id")
       .populate({
         path: "latestmessages",
-        select: "content sender createdAt",
+        select: "content sender createdAt deleted",
         populate: {
           path: "sender",
           select: "firstname _id avatar.url",
@@ -142,6 +142,7 @@ const getAllUsers = async (req, res, next) => {
         latestmessages: x.latestmessages
           ? {
               content: x.latestmessages.content,
+              deleted: x.latestmessages.deleted || false,
               sender: x.latestmessages.sender
                 ? {
                     _id: x.latestmessages.sender._id,
@@ -151,7 +152,7 @@ const getAllUsers = async (req, res, next) => {
                 : null,
               createdAt: x.latestmessages.createdAt,
             }
-          : "Be the first to star a conversation",
+          : "Be the first to start a conversation",
       };
     });
 

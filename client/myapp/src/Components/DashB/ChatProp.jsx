@@ -3,7 +3,7 @@ import { storeContext } from "../../Components/Context/storeContext";
 import random from '../../images/Parrot.png';
 
 const ChatProp = ({ setOpen }) => {
-    const { getMessages, setCurrentUserId, latestDatas, searchedUsers, currUser } = useContext(storeContext);
+    const { getMessages, setCurrentUserId, latestDatas, searchedUsers, currUser, search } = useContext(storeContext);
     const getLatestMessage = (userId) => {
         if (latestDatas && latestDatas.latestMessages) {
             // Find messages for this specific user
@@ -21,7 +21,8 @@ const ChatProp = ({ setOpen }) => {
                         return {
                             content: "Message was deleted",
                             sender: '',
-                            date: message.createdAt || null
+                            date: message.createdAt || null,
+                            deleted: true
                         };
                     } else {
                         // Normal message
@@ -37,6 +38,14 @@ const ChatProp = ({ setOpen }) => {
         return { content: "Be the first to start a conversation", date: null };
     };
 
+    if (!searchedUsers || searchedUsers.length === 0) {
+        return (
+            <p className='text-sm text-gray-500 px-1 py-4'>
+                {search ? "No matching users." : "No other users yet. Create another account to start a conversation."}
+            </p>
+        );
+    }
+
     return (
         <div onClick={() => setOpen(true)} className='flex gap-2 flex-col overflow-y-auto no-scrollbar h-full'>
             {searchedUsers && searchedUsers.map((user, index) => {
@@ -49,7 +58,7 @@ const ChatProp = ({ setOpen }) => {
                     <div
                         key={index}
                         onClick={() => { getMessages(user._id); setCurrentUserId(user._id); }}
-                        className={` ${isSelected ? "bg-blue-500" : "bg-white"} mt-2 p-3 cursor-pointer border-b-[1px] rounded-xl w-full flex flex-row justify-between gap-5 `}
+                        className={` ${isSelected ? "bg-blue-500" : "bg-white hover:bg-[#EAF2FE]"} mt-2 p-3 cursor-pointer rounded-xl w-full flex flex-row justify-between gap-5 shadow-sm `}
                     >
                         <div className={`flex flex-row gap-5 w-full overflow-hidden`}>
                             <div className='min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] rounded-full overflow-hidden'>

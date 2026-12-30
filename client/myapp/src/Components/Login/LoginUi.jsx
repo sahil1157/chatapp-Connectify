@@ -123,7 +123,7 @@ const LoginUi = () => {
     };
 
     return (
-        <div className='w-full sm:px-0 px-[4%] mt-20 mx-auto items-center flex flex-col gap-4'>
+        <div className='w-full min-h-screen sm:px-0 px-[4%] mx-auto items-center justify-center flex flex-col gap-4 bg-[#eef3fb]'>
             <div>
                 <p className='sm:text-[38px] text-[28px] font-[700] font-sans text-[#1877F2]'>Connectify</p>
             </div>

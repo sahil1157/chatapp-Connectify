@@ -3,7 +3,7 @@ import IndexSignup from '../Components/signup/IndexSignup'
 
 const Signup = () => {
   return (
-    <div className='bg-[#f0f2f5] flex min-h-screen'>
+    <div className='bg-[#eef3fb] flex min-h-screen'>
       <IndexSignup/>
     </div>
   )

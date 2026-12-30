@@ -51,11 +51,11 @@ const MainDash = () => {
     };
 
     return (
-        <div className='w-full h-screen md:min-h-full flex'>
+        <div className='w-full h-screen flex overflow-hidden bg-[#eef3fb]'>
             {/* Sidebar */}
             <Logout />
-            <div className='h-full lg:p-5 md:p-2 p-1 md:justify-between md:w-[128px] w-[80px] lg:w-[138px] border-[4px] rounded-l-2xl bg-[#F0F4FA] border-[#F0F4FA]'>
-                <div className='flex lg:mt-0 mt-5 flex-col gap-6'>
+            <div className='h-full shrink-0 lg:p-5 md:p-2 p-1 flex flex-col justify-between md:w-[128px] w-[80px] lg:w-[138px] border-[4px] rounded-l-2xl bg-[#F0F4FA] border-[#F0F4FA]'>
+                <div className='flex lg:mt-0 mt-5 flex-col gap-6 h-full justify-between'>
                     <div className='flex w-full items-center flex-col gap-12 md:gap-6'>
                         <button onClick={() => navigate("/")} className='w-[64px] rounded-xl h-[64px] bg-[#AFBBF7] lg:p-4 md:p-2 justify-center flex items-center'>
                             <img className='lg:h-[37px] lg:w-[37px] md:h-[32px] md:w-[32px] w-[27px] h-[27px] rounded-xl' src={parrot} alt='' />
@@ -82,7 +82,7 @@ const MainDash = () => {
                         myDetails && myDetails ? (
                             <div className={`flex w-full mt-4 h-fit justify-center items-center`}>
                                 <button onClick={() => navigate("/myprofile")} className='flex justify-center h-[48px] w-[48px]'>
-                                    <img src={myDetails?.avatar?.url} className={`rounded-full w-full h-full object-cover ${track === "/myprofile" ? "border-[2px] border-[#AFBBF7]" : ""}`} alt='' />
+                                    <img src={myDetails?.avatar?.url || parrot} className={`rounded-full w-full h-full object-cover ${track === "/myprofile" ? "border-[2px] border-[#AFBBF7]" : ""}`} alt='' />
                                 </button>
                             </div>
                         ) :
@@ -100,14 +100,14 @@ const MainDash = () => {
                     <Chats track={track} setOpen={setOpen} open={open} />
                 </div>
             } */}
-            <div className='w-full h-full hidden md:flex flex-row'>
+            <div className='w-full h-full min-w-0 min-h-0 hidden md:flex flex-row'>
                 <Chats track={track} setOpen={setOpen} open={open} />
             </div>
 
             {
-                open ? <div className='w-full flex md:hidden h-full'>
+                open ? <div className='w-full flex md:hidden h-full min-w-0 min-h-0'>
                     <Messages setOpen={setOpen} currUser={currUser} />
-                </div> : <div className='w-full h-full flex md:hidden flex-row'>
+                </div> : <div className='w-full h-full min-w-0 min-h-0 flex md:hidden flex-row'>
                     <Chats setOpen={setOpen} open={open} />
                 </div>
             }

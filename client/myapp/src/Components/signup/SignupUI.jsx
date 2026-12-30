@@ -13,7 +13,7 @@ const SignupUI = () => {
     const [showToUser, setShowToUser] = useState()
 
     const success = () => {
-        toast.success("Signedin successful")
+        toast.success("Account created successfully")
     }
     const [inpVal, setInpVal] = useState({
         firstname: '',
@@ -193,7 +193,7 @@ const SignupUI = () => {
     }
 
     return (
-        <div className='flex justify-center items-center w-full min-h-screen h-full border-2 place-items-center'>
+        <div className='flex justify-center items-center w-full min-h-screen h-full bg-[#eef3fb] place-items-center py-8'>
             <div className='w-full h-full sm:px-0 px-[4%] mx-auto mt-5 items-center flex flex-col gap-4'>
                 <div className='w-full p-3 sm:p-8 max-w-[500px] h-fit flex flex-col gap-4 bg-white shadow-2xl rounded-xl text-start border-[1px]'>
                     <div className='w-full flex flex-row items-center justify-between gap-5'>
@@ -256,7 +256,7 @@ const SignupUI = () => {
                             {loading ? (
                                 <div className="w-6 h-6 border-4 border-t-transparent border-white rounded-full animate-spin"></div>
                             ) : (
-                                'Signin'
+                                'Sign up'
                             )}
                         </button>
                     </form>
